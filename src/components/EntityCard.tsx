@@ -1,27 +1,40 @@
-export function EntityCard() {
+import { imageSrc } from "../api"
+import type { Item } from "../types"
+
+interface Props {
+    item: Item
+    onDelete: (documentId: string) => void
+}
+
+export function EntityCard({ item, onDelete }: Props) {
+    const src = item.image ? imageSrc(item.image.url) : null
+
     return (
         <article className="card">
             <div className="card__cover">
-                <img src="x" alt="Сущность" />
-                <span>Название если нет картинки</span>
-                <b className="card__badge">Бейдж</b>
+                {src ? <img src={src} alt={item.title} /> : <span>{item.title.charAt(0).toUpperCase()}</span>}
+                {item.badge && <b className="card__badge">{item.badge}</b>}
             </div>
 
             <div className="card__body">
-                <h3>Название</h3>
+                <h3>{item.title}</h3>
 
-                <p className="card__desc">Описание</p>
+                {item.description && <p className="card__desc">{item.description}</p>}
 
-                <p className="card__meta">Чекбокс: да</p>
+                <p className="card__meta">В наличии: {item.inStock ? "да" : "нет"}</p>
 
-                <div className="chips">
-                    <span className="chip">Популярное</span>
-                </div>
+                {item.isPopular && (
+                    <div className="chips">
+                        <span className="chip">Популярное</span>
+                    </div>
+                )}
             </div>
 
             <footer className="card__footer">
-                <strong>100 Р</strong>
-                <button className="link-btn">Удалить</button>
+                <strong>{item.price != null ? `${item.price} ₽` : "—"}</strong>
+                <button className="link-btn" onClick={() => onDelete(item.documentId)}>
+                    Удалить
+                </button>
             </footer>
         </article>
     )
